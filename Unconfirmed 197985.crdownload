@@ -1,0 +1,49 @@
+import pandas as pd
+
+
+def calculate_demographic_data(print_data=True):
+    df = pd.read_csv('adult.data.csv')
+    rich = df['salary'] == '>50K'
+
+    # Number of people of each race
+    race_count = df['race'].value_counts()
+
+    average_age_men = round(df.loc[df['sex'] == 'Male', 'age'].mean(), 1)
+
+    # The mean of True/False values is the fraction that are True
+    percentage_bachelors = round((df['education'] == 'Bachelors').mean() * 100, 1)
+
+    higher_education = df['education'].isin(['Bachelors', 'Masters', 'Doctorate'])
+    higher_education_rich = round(rich[higher_education].mean() * 100, 1)
+    lower_education_rich = round(rich[~higher_education].mean() * 100, 1)
+
+    min_work_hours = df['hours-per-week'].min()
+    min_workers = df['hours-per-week'] == min_work_hours
+    rich_percentage = round(rich[min_workers].mean() * 100, 1)
+
+    # Share of high earners within each country
+    country_rich = rich.groupby(df['native-country']).mean() * 100
+    highest_earning_country = country_rich.idxmax()
+    highest_earning_country_percentage = round(country_rich.max(), 1)
+
+    in_india = df['native-country'] == 'India'
+    top_IN_occupation = df.loc[in_india & rich, 'occupation'].value_counts().idxmax()
+
+    results = {
+        'race_count': race_count,
+        'average_age_men': average_age_men,
+        'percentage_bachelors': percentage_bachelors,
+        'higher_education_rich': higher_education_rich,
+        'lower_education_rich': lower_education_rich,
+        'min_work_hours': min_work_hours,
+        'rich_percentage': rich_percentage,
+        'highest_earning_country': highest_earning_country,
+        'highest_earning_country_percentage': highest_earning_country_percentage,
+        'top_IN_occupation': top_IN_occupation,
+    }
+
+    if print_data:
+        for name, value in results.items():
+            print(f'{name}:', value)
+
+    return results
